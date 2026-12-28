@@ -1,5 +1,5 @@
 {
-  "updated": "1 October 2026",
+  "updated": "28 December 2026",
   "eyebrow": "Legal",
   "title": ["Privacy", "policy"],
   "lead": "How we collect, use, disclose, store and protect information across the regions we work in.",
@@ -222,6 +222,81 @@
         },
         {
           "p": "Requests can be made using the contact details below."
+        }
+      ]
+    },
+    {
+      "id": "hrms",
+      "title": "PSQUARE HRMS app",
+      "blocks": [
+        {
+          "p": "PSQUARE COMPANY provides PSQUARE HRMS to employees with an active company account. This part of the policy explains what information the Android app collects, how we use it, who can access it, and how you can request deletion of your account and personal data."
+        },
+        {
+          "h": "Information we collect and how we use it"
+        },
+        {
+          "p": "Sign-in and device information. We use your work email address and a one-time verification code to sign you in. The app generates an identifier for your installation and sends it with a device type label to help us identify and manage sign-in sessions."
+        },
+        {
+          "p": "Employee and workplace information. We use your name, work email address, employee ID and company account details to display your profile, manage access and help colleagues find one another in the employee directory. The app also displays attendance, working hours, leave balances, company holidays and employee celebrations."
+        },
+        {
+          "p": "Leave requests and medical documents. When you apply for leave, we use the dates, reason and other details you provide to process your request and show its status. You can attach photos or documents. A medical certificate or other supporting document may contain health information. People authorised to handle your leave request can access these materials."
+        },
+        {
+          "p": "Chat and attachments. We process messages, photos and documents you choose to send so that others in the conversation can receive them. Messages waiting to be sent may remain on your device until delivery."
+        },
+        {
+          "p": "Information stored on your device. The app stores preferences and a limited diagnostic log on your device. This log can include screen changes and app errors."
+        },
+        {
+          "h": "Who can access your information"
+        },
+        {
+          "p": "Access to employee records depends on company account permissions. Colleagues can see information made available through the employee directory. Chat participants can see messages and attachments shared with them."
+        },
+        {
+          "p": "We use service providers for sign-in emails, hosting and file storage. They process information on our behalf to provide those services. We may also disclose information when required by law."
+        },
+        {
+          "h": "How we protect your information"
+        },
+        {
+          "p": "We encrypt data in transit, including chat attachments and leave documents. Employee features require sign-in, and account permissions determine which HR records each employee can access."
+        },
+        {
+          "h": "How long we keep your information"
+        },
+        {
+          "p": "We keep personal information for as long as needed to provide HR services and meet applicable legal, regulatory and contractual obligations. Some employment records may need to be retained after an account is deleted. You can contact us to ask which records we retain, why and for how long."
+        },
+        {
+          "h": "Contact us"
+        },
+        {
+          "p": "To request access to your information, correct an error, or ask a question about this part of the policy, contact PSQUARE COMPANY at info@psquarecompany.com."
+        }
+      ]
+    },
+    {
+      "id": "hrms-delete-account",
+      "title": "PSQUARE HRMS account and data deletion",
+      "blocks": [
+        {
+          "p": "You can request deletion of your PSQUARE HRMS account and associated personal data from the app or by email."
+        },
+        {
+          "l": [
+            "From the app, open Profile → Request account deletion. If you’re signed out, open Privacy policy → Request account deletion from the sign-in screen. Review the email draft and tap Send.",
+            "By email, write to info@psquarecompany.com from your registered work email address. Use the subject “PSQUARE HRMS account and data deletion request”. You can use the message below."
+          ]
+        },
+        {
+          "p": "“Please delete my PSQUARE HRMS account and associated personal data. Please confirm when my request is complete and explain which records must be retained and for how long.”"
+        },
+        {
+          "p": "Opening the email draft does not send the request. Once we receive your email, we may ask you to verify your identity. We’ll review the request and explain any limits on deletion that apply to your records."
         }
       ]
     },
