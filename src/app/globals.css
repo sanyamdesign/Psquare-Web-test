@@ -470,6 +470,10 @@ main:focus {
 html[data-psq-loading] {
   overflow: hidden;
 }
+/* Every page but the homepage: no opening (see revealBootScript). */
+html[data-psq-quiet] [data-preloader] {
+  display: none;
+}
 html[data-psq-loading] body *:not([data-preloader] *),
 html[data-psq-loading] body *::before,
 html[data-psq-loading] body *::after {

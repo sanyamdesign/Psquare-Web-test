@@ -156,7 +156,8 @@ export function JourneyIntro() {
     return () => ro.disconnect();
   }, []);
 
-  // The glass mark, loaded once after first paint.
+  // The glass mark (WebGL, with three.js), loaded once the journey is a
+  // screen away: the first screens of the page never wait for it.
   useEffect(() => {
     const el = root.current;
     const cv = canvas.current;
@@ -171,7 +172,7 @@ export function JourneyIntro() {
       if (c.width) g.setFit(m.width / c.width);
       g.resize();
     };
-    (async () => {
+    const load = async () => {
       try {
         const { mountGlass, cssColor } = await import("./glass3d");
         if (dead) return;
@@ -199,11 +200,21 @@ export function JourneyIntro() {
         // shows first and then turns into glass.
         if (!dead) el.dataset.flat = "";
       }
-    })();
+    };
+    const near = new IntersectionObserver(
+      (es) => {
+        if (!es.some((e) => e.isIntersecting)) return;
+        near.disconnect();
+        void load();
+      },
+      { rootMargin: "100% 0px" },
+    );
+    near.observe(el);
     const ro = new ResizeObserver(fit);
     ro.observe(cv);
     return () => {
       dead = true;
+      near.disconnect();
       ro.disconnect();
       delete el.dataset.glass;
       delete el.dataset.flat;

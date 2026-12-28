@@ -151,12 +151,22 @@ export function CareersHero({
         delete sec.dataset.pending;
       }
     };
-    // After first paint, so the title and the light arrive first.
-    const id = requestAnimationFrame(() => void mount());
+    // Once the page has hydrated and the browser is idle (at most a second
+    // later), so the title, the light and the page's own start come first.
+    let idle = 0;
+    const id = requestAnimationFrame(() => {
+      // Safari has no requestIdleCallback: a short timer stands in.
+      idle =
+        typeof window.requestIdleCallback === "function"
+          ? window.requestIdleCallback(() => void mount(), { timeout: 1000 })
+          : window.setTimeout(() => void mount(), 200);
+    });
     return () => {
       disposed = true;
       ro.disconnect();
       cancelAnimationFrame(id);
+      if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
       view.current?.dispose();
       view.current = null;
       delete sec.dataset.three;

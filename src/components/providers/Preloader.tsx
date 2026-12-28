@@ -42,7 +42,8 @@ function firstScreenAssets(): Promise<unknown>[] {
 type Timeline = ReturnType<typeof gsap.timeline>;
 
 /**
- * The opening, on every full page load (never on a client-side navigation).
+ * The opening, on a full load of the homepage (never on a client-side
+ * navigation, nor on any other page: see revealBootScript).
  *
  * On the night, a ghost of the PSQUARE mark. The brand light (the violet and
  * magenta streams of the heroes) rises inside it as the page loads, drifting
