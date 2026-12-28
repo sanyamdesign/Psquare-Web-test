@@ -38,20 +38,33 @@ export function CapabilityMarks() {
       const mm = gsap.matchMedia();
       mm.add(FULL, () => {
         const shots = gsap.utils.toArray<HTMLElement>("[data-mark]", root.current);
+        const [first] = shots;
         const hold = 3.6;
-        const tl = gsap.timeline({ delay: 0.3, repeat: -1 });
-        shots.forEach((m, i) => {
+        // The first mark is already rising (CSS, from the first paint, on its
+        // picture's image): it drifts, holds and gives way, then the cycle runs
+        // from the second, the first coming round again last.
+        const open = gsap
+          .timeline()
+          .to(first, { y: -12, duration: hold, ease: "none" }, 0)
+          .to(first, { autoAlpha: 0, duration: 1.2, ease: "power1.inOut" }, hold - 0.4);
+        const loop = gsap.timeline({ repeat: -1, paused: true });
+        [...shots.slice(1), first].forEach((m, i) => {
           const at = i * hold;
-          tl.fromTo(
-            m,
-            { autoAlpha: 0, y: 24 },
-            { autoAlpha: 1, y: 0, duration: 1.4, ease: "psq" },
-            at,
-          )
+          loop
+            .fromTo(
+              m,
+              { autoAlpha: 0, y: 24 },
+              { autoAlpha: 1, y: 0, duration: 1.4, ease: "psq" },
+              at,
+            )
             .to(m, { y: -12, duration: hold, ease: "none" }, at)
             .to(m, { autoAlpha: 0, duration: 1.2, ease: "power1.inOut" }, at + hold - 0.4);
         });
-        return () => tl.kill();
+        open.call(() => void loop.play(0), [], hold);
+        return () => {
+          open.kill();
+          loop.kill();
+        };
       });
       return () => mm.revert();
     },

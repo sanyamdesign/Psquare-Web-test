@@ -110,3 +110,33 @@
     transparent 40%
   );
 }
+
+/* Arrival, from the first paint: the title's words rise in turn, then the line settles in. */
+@media (prefers-reduced-motion: no-preference) {
+  .title :global(.split-word) > span {
+    animation: word-in 0.9s var(--ease) 0.1s both;
+  }
+  .title :global(.split-word):nth-of-type(2) > span {
+    animation-delay: 0.145s;
+  }
+  .title :global(.split-word):nth-of-type(3) > span {
+    animation-delay: 0.19s;
+  }
+  .title :global(.split-word):nth-of-type(n + 4) > span {
+    animation-delay: 0.235s;
+  }
+  .lead {
+    animation: lead-in 0.65s var(--ease) 0.35s both;
+  }
+}
+@keyframes word-in {
+  from {
+    transform: translate3d(0, 115%, 0) rotate(4deg);
+  }
+}
+@keyframes lead-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+}

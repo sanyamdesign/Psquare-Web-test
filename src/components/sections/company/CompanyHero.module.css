@@ -144,14 +144,23 @@
   }
   /*
    * The arrival's starting state, set from the first paint so nothing flashes
-   * before the script takes over: the light, the first line's words, the
-   * second line and the side all start hidden, and the arrival brings them in.
+   * before the script takes over: the light and the title's words start
+   * hidden, and the arrival brings them in.
    */
   .light,
-  .side,
   .lineA [data-l="s"],
   .lineB [data-l="s"] {
     opacity: 0;
+  }
+  /* The lead and its link need no script: they rise in from the first paint. */
+  .side {
+    animation: side-in 1s var(--ease) 0.35s both;
+  }
+}
+@keyframes side-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
   }
 }
 

@@ -88,11 +88,18 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   /* Faded with autoAlpha: a mark at zero is hidden, so only the one on screen is composited. */
-  .shot {
+  .shot:not([data-first]) {
     visibility: hidden;
   }
-  .shot[data-first] {
+  /* The first needs no script: it rises out of the dark from the first paint. */
+  .shot[data-first] img {
+    animation: mark-in 1.4s var(--ease) 0.1s both;
+  }
+}
+@keyframes mark-in {
+  from {
     opacity: 0;
+    transform: translate3d(0, 24px, 0);
   }
 }
 @media (max-width: 899px) {

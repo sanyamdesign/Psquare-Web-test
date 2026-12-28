@@ -82,12 +82,12 @@ export function WorkHero({
           ) : null)}
       </div>
       <div className={styles.inner}>
-        <h1 className={styles.title} data-split="" aria-label={hero.title}>
+        {/* The title and line arrive by CSS from the first paint (no page-reveal
+            script to wait for, and nothing the script would hide again). */}
+        <h1 className={styles.title} aria-label={hero.title}>
           <Words text={hero.title} />
         </h1>
-        <p className={styles.lead} data-reveal="">
-          {hero.lead}
-        </p>
+        <p className={styles.lead}>{hero.lead}</p>
       </div>
     </section>
   );
