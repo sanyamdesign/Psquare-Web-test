@@ -53,13 +53,20 @@
   height: 100svh;
   pointer-events: none;
 }
+/*
+ * The veil is only as large as its oval (72% by 48% of the screen, centred),
+ * with round edges: a browser that ignores the mask under a backdrop filter
+ * then frosts that oval, never the whole layer (which ends short of a phone's
+ * screen once its address bar hides, leaving a hard line across the devices).
+ */
 .veil {
   position: absolute;
-  inset: 0;
+  inset: 26% 14%;
+  border-radius: 50%;
   opacity: 0;
   will-change: opacity;
   background: radial-gradient(
-    ellipse 36% 24% at 50% 50%,
+    closest-side,
     rgba(15, 14, 19, 0.6) 0%,
     rgba(15, 14, 19, 0.35) 60%,
     rgba(15, 14, 19, 0) 100%
@@ -67,8 +74,8 @@
   /* A quiet frost held to the words' own block: unseen from afar, it keeps the devices from reading through the letters. */
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  -webkit-mask-image: radial-gradient(ellipse 36% 24% at 50% 50%, #000 55%, transparent 100%);
-  mask-image: radial-gradient(ellipse 36% 24% at 50% 50%, #000 55%, transparent 100%);
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
 }
 .head {
   position: absolute;
@@ -388,7 +395,7 @@
 /* A darker curtain behind the headline so it reads over bright screens. */
 .studio .veil {
   background: radial-gradient(
-    ellipse 36% 24% at 50% 50%,
+    closest-side,
     color-mix(in srgb, var(--night) 62%, transparent) 0%,
     color-mix(in srgb, var(--night) 36%, transparent) 60%,
     color-mix(in srgb, var(--night) 0%, transparent) 100%
@@ -456,8 +463,9 @@
   text-shadow: none;
 }
 :global(:root[data-theme="light"]) .veil {
+  /* 75% by 55% of the screen, measured from the oval's own box. */
   background: radial-gradient(
-    ellipse 75% 55% at 50% 50%,
+    ellipse 104% 115% at 50% 50%,
     color-mix(in srgb, var(--night) 82%, transparent) 0%,
     color-mix(in srgb, var(--night) 50%, transparent) 50%,
     transparent 100%
