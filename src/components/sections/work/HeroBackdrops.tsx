@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap, useGSAP, FULL } from "@/lib/motion";
 import styles from "./HeroBackdrops.module.css";
 
@@ -33,6 +33,20 @@ const MARKS = ["strategy", "design", "engineering", "ai", "brand"] as const;
  */
 export function CapabilityMarks() {
   const root = useRef<HTMLDivElement>(null);
+  // The other four marks are fetched only once the first has arrived, so on a
+  // phone's connection the one on screen never shares it with four that wait.
+  const [rest, setRest] = useState(false);
+  useEffect(() => {
+    const img = root.current?.querySelector<HTMLImageElement>("[data-first] img");
+    if (!img || img.complete) return setRest(true);
+    const go = () => setRest(true);
+    img.addEventListener("load", go, { once: true });
+    img.addEventListener("error", go, { once: true });
+    return () => {
+      img.removeEventListener("load", go);
+      img.removeEventListener("error", go);
+    };
+  }, []);
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
@@ -47,6 +61,8 @@ export function CapabilityMarks() {
           .timeline()
           .to(first, { y: -12, duration: hold, ease: "none" }, 0)
           .to(first, { autoAlpha: 0, duration: 1.2, ease: "power1.inOut" }, hold - 0.4);
+        // Nothing in it is drawn until it plays (immediateRender off): built now, it
+        // would hide the first mark while that is still on screen.
         const loop = gsap.timeline({ repeat: -1, paused: true });
         [...shots.slice(1), first].forEach((m, i) => {
           const at = i * hold;
@@ -54,7 +70,7 @@ export function CapabilityMarks() {
             .fromTo(
               m,
               { autoAlpha: 0, y: 24 },
-              { autoAlpha: 1, y: 0, duration: 1.4, ease: "psq" },
+              { autoAlpha: 1, y: 0, duration: 1.4, ease: "psq", immediateRender: false },
               at,
             )
             .to(m, { y: -12, duration: hold, ease: "none" }, at)
@@ -78,16 +94,23 @@ export function CapabilityMarks() {
           data-mark={id}
           className={styles.shot}
           data-first={i === 0 ? "" : undefined}
+          data-arrive={i === 0 ? "" : undefined}
         >
-          <source media="(max-width: 899px)" srcSet={`/media/capabilities/glass/${id}-m2.webp`} />
-          {}
-          <img
-            src={`/media/capabilities/glass/${id}.webp`}
-            alt=""
-            loading={i === 0 ? "eager" : "lazy"}
-            fetchPriority={i === 0 ? "high" : undefined}
-            decoding="async"
-          />
+          {(i === 0 || rest) && (
+            <>
+              <source
+                media="(max-width: 899px)"
+                srcSet={`/media/capabilities/glass/${id}-m2.webp`}
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`/media/capabilities/glass/${id}.webp`}
+                alt=""
+                fetchPriority={i === 0 ? "high" : "low"}
+                decoding="async"
+              />
+            </>
+          )}
         </picture>
       ))}
       <div aria-hidden="true" className={styles.grain} />

@@ -8,6 +8,7 @@ import type { whatWeDo } from "@/content/home/landing";
 import { routesFor } from "@/lib/site";
 import type { Region } from "@/lib/region";
 import { prefersReducedMotion } from "@/lib/motion";
+import { useNear } from "@/lib/useNear";
 import styles from "./IndustryRow.module.css";
 
 type Industries = (typeof whatWeDo)["industries"];
@@ -31,6 +32,9 @@ export function IndustryRow({
 }) {
   const base = routesFor(region).industries;
   const row = useRef<HTMLUListElement>(null);
+  // The photos are fetched once the row is a screen away, not with the page's
+  // first screen (which, on a phone, they would slow down).
+  const near = useNear(row, "100% 0px");
   const drag = useRef({ on: false, x: 0, left: 0, moved: false });
   /** The last few pointer positions, for the speed a drag is let go at. */
   const trail = useRef<{ x: number; t: number }[]>([]);
@@ -180,7 +184,7 @@ export function IndustryRow({
           <li key={it.name} className={styles.card} data-reveal="">
             <Link href={`${base}#${it.anchor}`} className={styles.link} draggable={false}>
               <div className={styles.plate} style={{ background: it.plate }} aria-hidden="true">
-                {it.image && (
+                {it.image && near && (
                   <Image
                     src={it.image}
                     alt=""
@@ -188,8 +192,8 @@ export function IndustryRow({
                     // A 16:9 photo filling a square card is shown ~1.8x the card's width.
                     sizes="(min-width: 900px) 620px, 130vw"
                     // The row scrolls sideways, so lazy loading would wait until a
-                    // card is nearly on screen and show an empty plate. Fetch them
-                    // all up front, behind everything the page needs first.
+                    // card is nearly on screen and show an empty plate. Once the
+                    // row is near, fetch them all, behind what the page needs first.
                     loading="eager"
                     fetchPriority="low"
                     className={styles.img}

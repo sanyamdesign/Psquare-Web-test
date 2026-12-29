@@ -95,6 +95,15 @@
   .shot[data-first] img {
     animation: mark-in 1.4s var(--ease) 0.1s both;
   }
+  /*
+   * On a full load of the page the rise waits for the picture itself (the
+   * boot script marks html once it has arrived), so a slow connection never
+   * spends it on an empty frame and then pops the sculpture in.
+   */
+  :global(html[data-psq-quiet]:not([data-psq-arrived])) .shot[data-first] img {
+    animation: none;
+    opacity: 0;
+  }
 }
 @keyframes mark-in {
   from {
