@@ -557,6 +557,19 @@
     background-color: var(--night);
   }
 }
+/*
+ * Touch screens: the bar is near-solid instead of a live 40px blur, which a
+ * phone has to redraw over the page on every frame of every scroll.
+ */
+@media (hover: none) {
+  .solid {
+    background-color: rgba(250, 249, 251, 0.95);
+    backdrop-filter: none;
+  }
+  .dark.solid {
+    background-color: rgba(15, 14, 19, 0.94);
+  }
+}
 .dark .brand,
 .dark .brand:hover {
   color: var(--night-text);

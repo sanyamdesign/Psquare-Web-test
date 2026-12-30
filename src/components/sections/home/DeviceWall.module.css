@@ -77,6 +77,17 @@
   -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
   mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
 }
+/*
+ * Touch screens: no frost, only the shade. Some phone browsers ignore the mask
+ * under a backdrop filter (a hard-edged frosted disc), and a blur redrawn over
+ * playing films every frame is what makes a phone stutter here.
+ */
+@media (hover: none) {
+  .veil {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
 .head {
   position: absolute;
   inset: 0;

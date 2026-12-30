@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import type { WallContent, WallTile } from "@/content/home";
 import { LoopVideo } from "@/components/ui/LoopVideo";
 import { useTheme } from "@/components/ui/ThemeToggle";
-import { gsap, ScrollTrigger, useGSAP, FULL } from "@/lib/motion";
+import { gsap, ScrollTrigger, useGSAP, FULL, prefersReducedMotion } from "@/lib/motion";
 import { BlurLetters, focusIn, focusOut } from "@/components/ui/BlurLetters";
 import styles from "./DeviceWall.module.css";
 
@@ -49,6 +49,9 @@ const RATIO = {
   "45": styles.r45,
   "916": styles.r916,
 };
+
+/** How many of the wall's films a phone plays at once. */
+const PHONE_FILMS = 4;
 
 /**
  * Device wall: a full-bleed bento of product clips that scrolls at the page's
@@ -99,6 +102,82 @@ export function DeviceWall({
   // Studio wall: the bento ends at its shortest column, worked out in CSS
   // from the tiles' fixed shapes so the height is right from the first paint.
   const cut = studio ? columnEnds(wall.tiles) : undefined;
+
+  // Which films play. A phone decodes only a few videos at once in hardware;
+  // past that it stutters and some tiles flash blank. So on a phone only the
+  // films nearest the middle of the screen play (the rest hold a still frame
+  // and take over as they come to the middle); wider screens play every film
+  // on screen. Nothing plays once the fog covers the wall, or under reduced motion.
+  const playback = useRef<{ stop: (off: boolean) => void }>({ stop: () => {} });
+  useEffect(() => {
+    const el = root.current;
+    if (!el || prefersReducedMotion()) return;
+    const videos = Array.from(el.querySelectorAll<HTMLVideoElement>("[data-w=stage] video"));
+    const phone = window.matchMedia("(max-width: 899px)");
+    const seen = new Set<HTMLVideoElement>();
+    let off = false;
+    let frame = 0;
+    const apply = () => {
+      frame = 0;
+      const cap = phone.matches ? PHONE_FILMS : Infinity;
+      const mid = { x: innerWidth / 2, y: innerHeight / 2 };
+      const live = off
+        ? []
+        : [...seen]
+            .map((v) => {
+              const b = v.getBoundingClientRect();
+              const d = Math.hypot(b.left + b.width / 2 - mid.x, b.top + b.height / 2 - mid.y);
+              return { v, d };
+            })
+            .sort((a, b) => a.d - b.d)
+            .slice(0, cap)
+            .map((e) => e.v);
+      for (const v of videos) {
+        if (live.includes(v)) {
+          if (v.preload !== "auto") v.preload = "auto";
+          if (v.paused) v.play().catch(() => {});
+        } else if (!v.paused) v.pause();
+      }
+    };
+    const soon = () => {
+      if (!frame) frame = requestAnimationFrame(apply);
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const v = e.target as HTMLVideoElement;
+          if (e.isIntersecting) seen.add(v);
+          else seen.delete(v);
+        }
+        soon();
+      },
+      { threshold: [0, 0.25, 0.5, 0.75, 1] },
+    );
+    videos.forEach((v) => io.observe(v));
+    // On a phone the nearest films change as the wall scrolls past.
+    const track = ScrollTrigger.create({
+      trigger: el,
+      start: "top bottom",
+      end: "bottom top",
+      onUpdate: () => {
+        if (phone.matches && seen.size) soon();
+      },
+    });
+    phone.addEventListener("change", soon);
+    const control = playback.current;
+    control.stop = (o: boolean) => {
+      off = o;
+      soon();
+    };
+    return () => {
+      io.disconnect();
+      track.kill();
+      phone.removeEventListener("change", soon);
+      cancelAnimationFrame(frame);
+      control.stop = () => {};
+      videos.forEach((v) => v.pause());
+    };
+  }, [day]);
 
   useGSAP(
     () => {
@@ -207,12 +286,11 @@ export function DeviceWall({
         }
 
         // Once the fog covers the wall, stop decoding its clips.
-        const videos = q<HTMLVideoElement>("video");
         ScrollTrigger.create({
           trigger: fog,
           start: "top 20%",
-          onEnter: () => videos.forEach((v) => v.pause()),
-          onLeaveBack: () => videos.forEach((v) => v.play().catch(() => {})),
+          onEnter: () => playback.current.stop(true),
+          onLeaveBack: () => playback.current.stop(false),
         });
       });
       return () => mm.revert();
@@ -272,6 +350,7 @@ export function DeviceWall({
                   <LoopVideo
                     key={day && tile.light ? "day" : "night"}
                     src={day && tile.light ? tile.light : tile.src}
+                    managed
                   />
                 </div>
               ))}

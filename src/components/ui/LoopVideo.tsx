@@ -24,8 +24,10 @@ export const LoopVideo = forwardRef<
     eager?: boolean;
     /** When the phone cut is used; defaults to phones (below 640px). */
     phoneQuery?: string;
+    /** Its parent decides when it plays (the device wall caps how many play at once). */
+    managed?: boolean;
   }
->(function LoopVideo({ src, className, style, label, eager, phoneQuery = PHONE }, ref) {
+>(function LoopVideo({ src, className, style, label, eager, phoneQuery = PHONE, managed }, ref) {
   const el = useRef<HTMLVideoElement>(null);
   useImperativeHandle(ref, () => el.current!);
   // The poster is fetched only as the film nears the screen (at once when eager).
@@ -33,7 +35,7 @@ export const LoopVideo = forwardRef<
 
   useEffect(() => {
     const v = el.current;
-    if (!v || prefersReducedMotion()) return;
+    if (!v || managed || prefersReducedMotion()) return;
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
@@ -45,7 +47,7 @@ export const LoopVideo = forwardRef<
     );
     io.observe(v);
     return () => io.disconnect();
-  }, []);
+  }, [managed]);
 
   return (
     <video
